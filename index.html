@@ -122,8 +122,25 @@
               <button type="button" data-mode="ch3" class="mode-btn py-2 px-3 text-xs sm:text-sm font-medium rounded-lg border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 transition-colors">Chương 3 (160 câu)</button>
             </div>
             <p class="text-xs text-gray-500 mt-2">
-              Giới hạn thời gian: <strong class="text-gray-900">01:30 (90 giây) / câu</strong>. Hết giờ tự động chuyển câu (tính sai, mất chuỗi), không cho quay lại.
+              Giới hạn thời gian: <strong class="text-gray-900">01:30 (90 giây) / câu</strong>. Hết giờ tự động chuyển câu (tính sai, mất chuỗi), không cho quay lại. Chế độ 100 / 50 / 20 câu tự động ưu tiên rút ngẫu nhiên câu chưa gặp để phủ đủ 370 câu sau tối đa 4 lượt (đề 100 câu).
             </p>
+          </div>
+
+          <!-- Tiến độ phủ kho 370 câu (vòng lặp không bỏ sót) -->
+          <div class="border border-gray-200 rounded-lg p-3.5 bg-gray-50 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-semibold text-gray-800">
+                Tiến độ phủ 370 câu: <span id="cycle-seen-text" class="font-bold text-gray-900">0/370</span>
+                <span id="cycle-rounds-text" class="text-gray-500 font-normal ml-1"></span>
+              </div>
+              <button id="btn-reset-cycle" type="button" class="text-xs font-medium text-gray-600 hover:text-gray-900 underline">
+                Đặt lại vòng ôn
+              </button>
+            </div>
+            <div class="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden">
+              <div id="cycle-progress-bar" class="h-full bg-gray-900 transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <p id="cycle-hint-text" class="text-[11px] text-gray-500">Còn 370 câu chưa gặp trong vòng hiện tại (tối đa 4 lượt 100 câu sẽ gặp đủ toàn bộ).</p>
           </div>
 
           <button id="btn-start-quiz" type="button" class="w-full py-3 px-4 bg-gray-900 hover:bg-gray-800 text-white text-sm font-semibold rounded-lg transition-colors">
@@ -796,8 +813,8 @@
 3|159|Chọn câu trả lời đúng nhất theo quan điểm của chủ nghĩa duy vật lịch sử về bản chất của con người?|Luôn luôn thiện|Luôn luôn ác|Không thiện, không ác|Tổng hòa các mối quan hệ xã hội|3|bản chất của con người|Tổng hòa các mối quan hệ xã hội
 3|160|Điền thêm từ để có câu trả lời đúng theo quan niệm duy vật lịch sử? “Trong tính hiện thực của nó, bản chất con người là...”|Tổng hòa các quan hệ kinh tế|Tổng hòa những quan hệ xã hội|Tổng hòa những quan hệ tôn giáo|Tổng hòa các quan hệ tự nhiên|1|bản chất con người là|Tổng hòa những quan hệ xã hội`;
 
-    // Chuyển đổi sang mảng siêu gọn [chương, số_câu, nội_dung, [a,b,c,d], đáp_án, kw_đề, kw_đáp_án]
-    const QUESTIONS = RAW_DATA.trim().split('\n').map((line) => {
+    // Chuyển đổi sang mảng siêu gọn [chương, số_câu, nội_dung, [a,b,c,d], đáp_án, kw_đề, kw_đáp_án, chỉ_số_gốc]
+    const QUESTIONS = RAW_DATA.trim().split('\n').map((line, qIdx) => {
       const p = line.split('|');
       return [
         parseInt(p[0], 10),
@@ -806,7 +823,8 @@
         [p[3] || '', p[4] || '', p[5] || '', p[6] || ''],
         parseInt(p[7], 10),
         p[8] || '',
-        p[9] || ''
+        p[9] || '',
+        qIdx
       ];
     });
 
@@ -817,6 +835,7 @@
     const LS_HISTORY_KEY = 'triet_history_v1';
     const LS_LEADERBOARD_KEY = 'triet_leaderboard_v1';
     const LS_LOCAL_UID_KEY = 'triet_local_uid_v1';
+    const LS_CYCLE_KEY = 'triet_cycle_progress_v1';
 
     const safeStorage = {
       get(key, fallback) {
@@ -1061,7 +1080,11 @@
       timeLeft: 90,
       timerId: null,
       autoNextId: null,
-      reviewRecords: []
+      reviewRecords: [],
+      trackCycle: false,
+      quizOverflowSet: new Set(),
+      nextCycleSeenInQuiz: [],
+      cycleRolledInQuiz: false
     };
 
     const MODE_LABELS = {
@@ -1084,6 +1107,103 @@
       else if (streak <= 34) pool = ['Incredible!', 'Outstanding!'];
       else pool = ['Unstoppable!', 'Legendary!'];
       return pool[(streak - 1) % pool.length];
+    }
+
+    // Quản lý vòng rút câu hỏi ngẫu nhiên không bỏ sót (phủ đủ 370 câu tối đa 4 lượt 100 câu)
+    function getCycleProgress() {
+      const saved = safeStorage.get(LS_CYCLE_KEY, null);
+      const total = QUESTIONS.length;
+      if (!saved || !Array.isArray(saved.seen)) {
+        return { seen: [], completedCycles: 0 };
+      }
+      const validSeen = Array.from(new Set(
+        saved.seen.filter(i => Number.isInteger(i) && i >= 0 && i < total)
+      ));
+      const completedCycles = Number.isInteger(saved.completedCycles) && saved.completedCycles >= 0
+        ? saved.completedCycles
+        : 0;
+      return { seen: validSeen, completedCycles };
+    }
+
+    function saveCycleProgress(seenSet, completedCycles) {
+      safeStorage.set(LS_CYCLE_KEY, {
+        seen: Array.from(seenSet),
+        completedCycles
+      });
+    }
+
+    function renderCycleProgressUI() {
+      const total = QUESTIONS.length;
+      const prog = getCycleProgress();
+      const seenCount = prog.seen.length;
+      const remaining = Math.max(0, total - seenCount);
+      const pct = total > 0 ? Math.min(100, Math.round((seenCount / total) * 100)) : 0;
+
+      const seenEl = document.getElementById('cycle-seen-text');
+      const roundsEl = document.getElementById('cycle-rounds-text');
+      const barEl = document.getElementById('cycle-progress-bar');
+      const hintEl = document.getElementById('cycle-hint-text');
+
+      if (seenEl) seenEl.textContent = `${seenCount}/${total}`;
+      if (roundsEl) roundsEl.textContent = prog.completedCycles > 0 ? `(Đã phủ xong ${prog.completedCycles} vòng)` : '';
+      if (barEl) barEl.style.width = `${pct}%`;
+      if (hintEl) {
+        const turnsLeft100 = Math.max(1, Math.ceil(remaining / 100));
+        hintEl.textContent = remaining > 0
+          ? `Còn ${remaining} câu chưa gặp trong vòng hiện tại (tối đa ${turnsLeft100} lượt đề 100 câu nữa sẽ gặp đủ toàn bộ).`
+          : 'Đã phủ trọn vẹn 370/370 câu! Lượt tới sẽ tự động bắt đầu vòng mới.';
+      }
+    }
+
+    function drawQuestionsWithCycle(count) {
+      const total = QUESTIONS.length;
+      const prog = getCycleProgress();
+      const seenSet = new Set(prog.seen);
+      const allIndices = Array.from({ length: total }, (_, i) => i);
+      const unseen = fisherYatesShuffle(allIndices.filter(i => !seenSet.has(i)));
+
+      let selectedIndices = [];
+      let overflowSet = new Set();
+
+      if (unseen.length >= count) {
+        selectedIndices = unseen.slice(0, count);
+      } else {
+        const seenPool = fisherYatesShuffle(allIndices.filter(i => seenSet.has(i)));
+        const needed = count - unseen.length;
+        const extra = seenPool.slice(0, needed);
+        overflowSet = new Set(extra);
+        selectedIndices = fisherYatesShuffle([...unseen, ...extra]);
+      }
+
+      return {
+        questions: selectedIndices.map(i => QUESTIONS[i]),
+        overflowSet
+      };
+    }
+
+    function markQuestionSeenInCycle(qIdx) {
+      if (!state.trackCycle || !Number.isInteger(qIdx)) return;
+      const total = QUESTIONS.length;
+      const prog = getCycleProgress();
+      let seenSet = new Set(prog.seen);
+      let completedCycles = prog.completedCycles;
+
+      if (!state.cycleRolledInQuiz) {
+        if (state.quizOverflowSet.has(qIdx)) {
+          state.nextCycleSeenInQuiz.push(qIdx);
+        } else {
+          seenSet.add(qIdx);
+          if (seenSet.size >= total) {
+            completedCycles += 1;
+            seenSet = new Set(state.nextCycleSeenInQuiz);
+            state.cycleRolledInQuiz = true;
+          }
+        }
+      } else {
+        seenSet.add(qIdx);
+      }
+
+      saveCycleProgress(seenSet, completedCycles);
     }
 
     // =========================================================================
@@ -1247,16 +1367,28 @@
       showSavedProfileUI();
       saveUserProfile(name, userClass);
 
-      let pool = QUESTIONS;
-      let count = 100;
-      if (state.quizMode === '50') count = 50;
-      else if (state.quizMode === '20') count = 20;
-      else if (state.quizMode === 'ch1') { pool = QUESTIONS.filter(q => q[0] === 1); count = pool.length; }
-      else if (state.quizMode === 'ch2') { pool = QUESTIONS.filter(q => q[0] === 2); count = pool.length; }
-      else if (state.quizMode === 'ch3') { pool = QUESTIONS.filter(q => q[0] === 3); count = pool.length; }
+      let selectedQuestions = [];
+      state.trackCycle = false;
+      state.quizOverflowSet = new Set();
+      state.nextCycleSeenInQuiz = [];
+      state.cycleRolledInQuiz = false;
+
+      if (state.quizMode === '100' || state.quizMode === '50' || state.quizMode === '20') {
+        const count = parseInt(state.quizMode, 10);
+        const drawn = drawQuestionsWithCycle(count);
+        selectedQuestions = drawn.questions;
+        state.trackCycle = true;
+        state.quizOverflowSet = drawn.overflowSet;
+      } else {
+        let pool = QUESTIONS;
+        if (state.quizMode === 'ch1') pool = QUESTIONS.filter(q => q[0] === 1);
+        else if (state.quizMode === 'ch2') pool = QUESTIONS.filter(q => q[0] === 2);
+        else if (state.quizMode === 'ch3') pool = QUESTIONS.filter(q => q[0] === 3);
+        selectedQuestions = fisherYatesShuffle(pool);
+      }
 
       state.inQuiz = true;
-      state.quizQuestions = fisherYatesShuffle(pool).slice(0, count);
+      state.quizQuestions = selectedQuestions;
       state.currentIndex = 0;
       state.score = 0;
       state.pointsPerQuestion = 5;
@@ -1397,6 +1529,7 @@
         showFeedbackBanner(false, wrongText, 'Mất chuỗi đúng • Reset về 5 điểm/câu', '0đ');
       }
 
+      markQuestionSeenInCycle(q[7]);
       state.reviewRecords.push({ q, selectedIdx, isCorrect, isTimeout: false });
       updateStatsUI();
 
@@ -1423,6 +1556,7 @@
       const wrongText = isSpecial ? 'Lêu Lêu Đồ Con Gà' : 'Sai rồi';
       showFeedbackBanner(false, wrongText, 'Hết thời gian 01:30 • Tự động chuyển câu...', 'Hết giờ');
 
+      markQuestionSeenInCycle(q[7]);
       state.reviewRecords.push({ q, selectedIdx: -1, isCorrect: false, isTimeout: true });
       updateStatsUI();
 
@@ -1724,8 +1858,12 @@
       if (tabName === 'leaderboard') renderLeaderboard();
       if (tabName === 'history') renderHistory();
       if (tabName === 'bank') renderBankPage();
-      if (tabName === 'test' && state.inQuiz && !state.answeredCurrent) {
-        startQuestionTimer(false);
+      if (tabName === 'test') {
+        if (state.inQuiz && !state.answeredCurrent) {
+          startQuestionTimer(false);
+        } else if (!state.inQuiz) {
+          renderCycleProgressUI();
+        }
       }
     }
 
@@ -1735,6 +1873,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       try {
         initCloud();
+        renderCycleProgressUI();
 
         // Điều hướng 4 tab
         document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -1795,6 +1934,17 @@
         document.getElementById('btn-retry-quiz').addEventListener('click', () => {
           document.getElementById('view-summary').classList.add('hidden');
           document.getElementById('view-setup').classList.remove('hidden');
+          renderCycleProgressUI();
+        });
+        document.getElementById('btn-reset-cycle').addEventListener('click', () => {
+          openModal(
+            'Đặt lại vòng ôn 370 câu?',
+            'Tiến độ các câu đã gặp trong vòng hiện tại sẽ đặt về 0/370 (Bảng xếp hạng và Lịch sử làm bài vẫn giữ nguyên).',
+            () => {
+              safeStorage.remove(LS_CYCLE_KEY);
+              renderCycleProgressUI();
+            }
+          );
         });
         document.getElementById('btn-goto-leaderboard').addEventListener('click', () => switchTab('leaderboard'));
         document.getElementById('chk-only-wrong').addEventListener('change', (e) => renderReviewList(e.target.checked));
