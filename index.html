@@ -56,22 +56,13 @@
         </nav>
       </div>
 
-      <!-- Điều khiển âm thanh & Chia sẻ -->
+      <!-- Chia sẻ -->
       <div class="flex flex-wrap items-center gap-1.5">
-        <button id="btn-sound-toggle" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-800 transition-colors">
-          <span id="sound-icon">🔊</span>
-          <span id="sound-label">Bật</span>
-        </button>
-        <button id="btn-sound-settings" type="button" class="px-2.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-gray-200 bg-white hover:bg-gray-100 text-gray-800 transition-colors">
-          ⚙ Cài đặt loa
-        </button>
         <button id="btn-share-guide" type="button" class="px-2.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-gray-200 bg-white hover:bg-gray-100 text-gray-800 transition-colors">
           ↗ Chia sẻ
         </button>
       </div>
     </div>
-    <!-- Thanh trạng thái thử loa nhỏ gọn -->
-    <div id="sound-status-bar" class="hidden bg-gray-50 border-t border-gray-100 px-4 py-1.5 text-center text-xs text-gray-600"></div>
   </header>
 
   <!-- Nội dung chính -->
@@ -202,7 +193,7 @@
             <div id="timer-bar" class="h-full bg-gray-900 transition-all duration-1000 ease-linear" style="width: 100%"></div>
           </div>
 
-          <!-- Khung chữ đồng bộ âm thanh -->
+          <!-- Khung thông báo kết quả câu trả lời -->
           <div id="feedback-banner" class="hidden rounded-lg px-4 py-3 border text-sm font-bold flex flex-wrap items-center justify-between gap-2 animate-pop">
             <div class="flex flex-col">
               <span id="feedback-text" class="text-base"></span>
@@ -408,64 +399,6 @@
     </div>
   </div>
 
-  <!-- Modal Cài đặt loa / Chọn giọng / Nạp MP3 -->
-  <div id="sound-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-    <div class="bg-white border border-gray-200 rounded-xl max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-gray-100 pb-3">
-        <h3 class="text-base font-bold text-gray-900">Cài đặt âm thanh & Giọng đọc</h3>
-        <button id="sound-modal-close" type="button" class="text-gray-400 hover:text-gray-700 text-lg font-bold px-1">✕</button>
-      </div>
-
-      <div class="space-y-3 text-sm">
-        <div>
-          <label class="block text-xs font-semibold text-gray-700 mb-1">Âm lượng: <span id="vol-label">100%</span></label>
-          <input id="input-volume" type="range" min="0" max="1" step="0.1" value="1" class="w-full accent-gray-900">
-        </div>
-
-        <div>
-          <label for="select-voice-en" class="block text-xs font-semibold text-gray-700 mb-1">Giọng khen Tiếng Anh (ưu tiên nữ trầm ấm)</label>
-          <select id="select-voice-en" class="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg bg-white"></select>
-        </div>
-
-        <div>
-          <label for="select-voice-vi" class="block text-xs font-semibold text-gray-700 mb-1">Giọng báo sai Tiếng Việt</label>
-          <select id="select-voice-vi" class="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg bg-white"></select>
-        </div>
-
-        <div class="pt-1">
-          <div class="text-xs font-semibold text-gray-700 mb-1.5">Kiểm tra âm thanh:</div>
-          <div class="grid grid-cols-3 gap-2">
-            <button id="btn-test-correct" type="button" class="py-2 px-2 text-xs font-medium rounded-lg border border-green-300 bg-green-50 text-green-800 hover:bg-green-100">▶ Đúng</button>
-            <button id="btn-test-wrong" type="button" class="py-2 px-2 text-xs font-medium rounded-lg border border-red-300 bg-red-50 text-red-700 hover:bg-red-100">▶ Sai</button>
-            <button id="btn-test-wrong5" type="button" class="py-2 px-2 text-xs font-medium rounded-lg border border-red-400 bg-red-100 text-red-800 hover:bg-red-200">▶ Sai 5 câu</button>
-          </div>
-        </div>
-
-        <div class="border-t border-gray-100 pt-3 space-y-2">
-          <div class="text-xs font-semibold text-gray-700">Tùy chọn nạp file MP3 cá nhân (ưu tiên phát thay giọng máy):</div>
-          <div class="space-y-1.5 text-xs">
-            <label class="flex items-center justify-between gap-2 border border-gray-200 rounded-lg p-2">
-              <span class="text-gray-700">MP3 Khi Đúng:</span>
-              <input id="mp3-correct" type="file" accept="audio/*" class="w-44 text-[11px]">
-            </label>
-            <label class="flex items-center justify-between gap-2 border border-gray-200 rounded-lg p-2">
-              <span class="text-gray-700">MP3 Khi Sai:</span>
-              <input id="mp3-wrong" type="file" accept="audio/*" class="w-44 text-[11px]">
-            </label>
-            <label class="flex items-center justify-between gap-2 border border-gray-200 rounded-lg p-2">
-              <span class="text-gray-700">MP3 Sai 5 câu:</span>
-              <input id="mp3-wrong5" type="file" accept="audio/*" class="w-44 text-[11px]">
-            </label>
-          </div>
-        </div>
-      </div>
-
-      <div class="flex justify-end pt-2">
-        <button id="sound-modal-done" type="button" class="px-4 py-2 text-sm font-semibold rounded-lg bg-gray-900 text-white hover:bg-gray-800">Đóng</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Modal Chia sẻ -->
   <div id="share-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
     <div class="bg-white border border-gray-200 rounded-xl max-w-md w-full p-5 space-y-4">
@@ -480,11 +413,6 @@
           <button id="btn-copy-link" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-gray-900 text-white hover:bg-gray-800 whitespace-nowrap">Copy link</button>
         </div>
         <p id="copy-feedback" class="text-xs text-green-700 font-medium hidden">✓ Đã sao chép đường dẫn!</p>
-        <div class="bg-gray-50 border border-gray-200 rounded-lg p-3 text-xs text-gray-600 space-y-1">
-          <p class="font-semibold text-gray-800">Mẹo để nghe giọng đọc mượt nhất:</p>
-          <p>• Trên máy tính: Mở bằng <strong>Microsoft Edge</strong> (có sẵn giọng nữ tiếng Anh Aria/Jenny và tiếng Việt HoaiMy).</p>
-          <p>• Trên điện thoại: Mở bằng <strong>Chrome</strong> và bật âm lượng phương tiện.</p>
-        </div>
       </div>
     </div>
   </div>
@@ -1114,11 +1042,6 @@
       userName: '',
       userClass: '',
       quizMode: '100',
-      soundEnabled: true,
-      volume: 1.0,
-      selectedVoiceEn: '',
-      selectedVoiceVi: '',
-      customMp3: { correct: null, wrong: null, wrong5: null },
       showBankAnswers: true,
       bankPage: 1,
       bankPageSize: 20,
@@ -1151,116 +1074,8 @@
     };
 
     // =========================================================================
-    // 4. HỆ THỐNG ÂM THANH ĐA LỚP (MP3 TÙY CHỌN + WEB AUDIO API + WEB SPEECH API)
+    // 4. THÔNG BÁO KHEN THƯỞNG THEO CHUỖI
     // =========================================================================
-    let audioCtx = null;
-    let speakTimerId = null;
-    let currentMp3Audio = null;
-    let statusBarTimerId = null;
-    window.__activeUtterance = null;
-
-    function showSoundStatus(msg) {
-      const bar = document.getElementById('sound-status-bar');
-      if (!bar) return;
-      bar.textContent = msg;
-      bar.classList.remove('hidden');
-      if (statusBarTimerId) clearTimeout(statusBarTimerId);
-      statusBarTimerId = setTimeout(() => bar.classList.add('hidden'), 3000);
-    }
-
-    function initAudioContext() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return null;
-        if (!audioCtx) audioCtx = new AudioCtx();
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
-        }
-        return audioCtx;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function stopVoice() {
-      if (speakTimerId) {
-        clearTimeout(speakTimerId);
-        speakTimerId = null;
-      }
-      if (currentMp3Audio) {
-        try { currentMp3Audio.pause(); currentMp3Audio.currentTime = 0; } catch (e) {}
-      }
-      try {
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-        }
-      } catch (e) {}
-    }
-
-    function playCustomMp3(slot) {
-      const url = state.customMp3[slot];
-      if (!url || !state.soundEnabled) return false;
-      try {
-        stopVoice();
-        const a = new Audio(url);
-        a.volume = state.volume;
-        currentMp3Audio = a;
-        a.play().catch(() => {});
-        return true;
-      } catch (e) {
-        return false;
-      }
-    }
-
-    function playTone(freq, offset, duration, type = 'sine', peak = 0.12) {
-      if (!state.soundEnabled || state.volume <= 0) return;
-      const ctx = initAudioContext();
-      if (!ctx) return;
-      try {
-        const now = ctx.currentTime + offset;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(peak * state.volume, now + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + duration + 0.02);
-      } catch (e) {}
-    }
-
-    function playCorrectSfx(streak, isMilestone) {
-      if (!state.soundEnabled) return;
-      const tier = streak >= 35 ? 4 : streak >= 25 ? 3 : streak >= 15 ? 2 : streak >= 5 ? 1 : 0;
-      const shift = Math.pow(1.055, tier);
-      playTone(523.25 * shift, 0.00, 0.25, 'sine', 0.11);
-      playTone(659.25 * shift, 0.07, 0.30, 'triangle', 0.09);
-      if (isMilestone) {
-        playTone(783.99 * shift, 0.14, 0.34, 'sine', 0.11);
-        playTone(1046.50 * shift, 0.21, 0.44, 'triangle', 0.11);
-      }
-    }
-
-    function playWrongSfx(isSpecial) {
-      if (!state.soundEnabled) return;
-      if (!isSpecial) {
-        playTone(250, 0.00, 0.16, 'triangle', 0.12);
-        playTone(195, 0.12, 0.24, 'sine', 0.12);
-      } else {
-        const notes = [
-          [392.00, 0.00, 0.12],
-          [329.63, 0.12, 0.12],
-          [440.00, 0.24, 0.13],
-          [392.00, 0.37, 0.13],
-          [329.63, 0.50, 0.22]
-        ];
-        notes.forEach(([f, t, d]) => playTone(f, t, d, 'triangle', 0.12));
-      }
-    }
-
     function getPraisePhrase(streak) {
       let pool;
       if (streak <= 4) pool = ['Nice', 'Good', 'Well done'];
@@ -1269,90 +1084,6 @@
       else if (streak <= 34) pool = ['Incredible!', 'Outstanding!'];
       else pool = ['Unstoppable!', 'Legendary!'];
       return pool[(streak - 1) % pool.length];
-    }
-
-    function populateVoiceSelects() {
-      if (!('speechSynthesis' in window)) return;
-      try {
-        const voices = window.speechSynthesis.getVoices() || [];
-        const selEn = document.getElementById('select-voice-en');
-        const selVi = document.getElementById('select-voice-vi');
-        if (!selEn || !selVi) return;
-
-        const enVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
-        const viVoices = voices.filter(v => v.lang && v.lang.toLowerCase().includes('vi'));
-
-        selEn.innerHTML = '<option value="">Tự động (Ưu tiên nữ trầm ấm)</option>' +
-          enVoices.map(v => `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name)} (${v.lang})</option>`).join('');
-        selVi.innerHTML = '<option value="">Tự động (Ưu tiên Tiếng Việt)</option>' +
-          viVoices.map(v => `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name)} (${v.lang})</option>`).join('');
-
-        if (state.selectedVoiceEn) selEn.value = state.selectedVoiceEn;
-        if (state.selectedVoiceVi) selVi.value = state.selectedVoiceVi;
-      } catch (e) {}
-    }
-
-    function speakSafe(text, lang) {
-      if (!state.soundEnabled || state.volume <= 0) return false;
-      if (!('speechSynthesis' in window)) return false;
-      try {
-        stopVoice();
-        speakTimerId = setTimeout(() => {
-          if (!state.soundEnabled) return;
-          try {
-            const utter = new SpeechSynthesisUtterance(text);
-            utter.lang = lang;
-            const voices = window.speechSynthesis.getVoices() || [];
-            let chosen = null;
-
-            if (lang === 'en-US') {
-              if (state.selectedVoiceEn) {
-                chosen = voices.find(v => v.name === state.selectedVoiceEn);
-              }
-              if (!chosen) {
-                const femaleEn = ['Microsoft Aria', 'Microsoft Jenny', 'Samantha', 'Google US English', 'Microsoft Zira', 'Karen', 'Victoria'];
-                for (const n of femaleEn) {
-                  chosen = voices.find(v => v.name && v.name.includes(n));
-                  if (chosen) break;
-                }
-              }
-              if (!chosen) chosen = voices.find(v => v.lang && (v.lang.startsWith('en-US') || v.lang.startsWith('en-GB')));
-              utter.rate = 0.92;
-              utter.pitch = 0.9;
-            } else {
-              if (state.selectedVoiceVi) {
-                chosen = voices.find(v => v.name === state.selectedVoiceVi);
-              }
-              if (!chosen) {
-                const viNames = ['Microsoft HoaiMy', 'Linh', 'Google Tiếng Việt'];
-                for (const n of viNames) {
-                  chosen = voices.find(v => v.name && v.name.includes(n));
-                  if (chosen) break;
-                }
-              }
-              if (!chosen) chosen = voices.find(v => v.lang && v.lang.toLowerCase().includes('vi'));
-              utter.rate = 0.95;
-              utter.pitch = 1.0;
-            }
-
-            if (chosen) utter.voice = chosen;
-            utter.volume = state.volume;
-            window.__activeUtterance = utter;
-            window.speechSynthesis.resume();
-            window.speechSynthesis.speak(utter);
-          } catch (e) {}
-        }, 60);
-        return true;
-      } catch (e) {
-        return false;
-      }
-    }
-
-    if ('speechSynthesis' in window) {
-      try {
-        window.speechSynthesis.onvoiceschanged = populateVoiceSelects;
-        populateVoiceSelects();
-      } catch (e) {}
     }
 
     // =========================================================================
@@ -1498,7 +1229,6 @@
     }
 
     function startQuiz() {
-      initAudioContext();
       const nameInput = document.getElementById('input-username');
       const classInput = document.getElementById('input-userclass');
       const errEl = document.getElementById('setup-error');
@@ -1612,7 +1342,6 @@
 
     function goToNextQuestion() {
       clearQuizTimers();
-      stopVoice();
       if (!state.inQuiz) return;
       state.currentIndex += 1;
       if (state.currentIndex >= state.quizQuestions.length) {
@@ -1624,7 +1353,6 @@
 
     function handleAnswer(selectedIdx) {
       if (state.answeredCurrent || !state.inQuiz) return;
-      initAudioContext();
       state.answeredCurrent = true;
       clearQuizTimers();
 
@@ -1658,10 +1386,6 @@
         const phrase = getPraisePhrase(state.streak);
         const ptsBadge = bonus > 0 ? `+${earned}đ & +${bonus}đ Bonus` : `+${earned}đ`;
         showFeedbackBanner(true, phrase, bonusSub, ptsBadge);
-        playCorrectSfx(state.streak, isMilestone);
-        if (!playCustomMp3('correct')) {
-          speakSafe(phrase, 'en-US');
-        }
       } else {
         state.streak = 0;
         state.pointsPerQuestion = 5;
@@ -1671,11 +1395,6 @@
         const isSpecial = state.wrongStreak > 0 && state.wrongStreak % 5 === 0;
         const wrongText = isSpecial ? 'Lêu Lêu Đồ Con Gà' : 'Sai rồi';
         showFeedbackBanner(false, wrongText, 'Mất chuỗi đúng • Reset về 5 điểm/câu', '0đ');
-        playWrongSfx(isSpecial);
-        const mp3Slot = isSpecial ? 'wrong5' : 'wrong';
-        if (!playCustomMp3(mp3Slot)) {
-          speakSafe(isSpecial ? 'Lêu lêu đồ con gà' : 'Sai rồi', 'vi-VN');
-        }
       }
 
       state.reviewRecords.push({ q, selectedIdx, isCorrect, isTimeout: false });
@@ -1703,11 +1422,6 @@
       const isSpecial = state.wrongStreak > 0 && state.wrongStreak % 5 === 0;
       const wrongText = isSpecial ? 'Lêu Lêu Đồ Con Gà' : 'Sai rồi';
       showFeedbackBanner(false, wrongText, 'Hết thời gian 01:30 • Tự động chuyển câu...', 'Hết giờ');
-      playWrongSfx(isSpecial);
-      const mp3Slot = isSpecial ? 'wrong5' : 'wrong';
-      if (!playCustomMp3(mp3Slot)) {
-        speakSafe(isSpecial ? 'Lêu lêu đồ con gà' : 'Sai rồi', 'vi-VN');
-      }
 
       state.reviewRecords.push({ q, selectedIdx: -1, isCorrect: false, isTimeout: true });
       updateStatsUI();
@@ -1762,7 +1476,6 @@
     // =========================================================================
     async function finishQuiz() {
       clearQuizTimers();
-      stopVoice();
       state.inQuiz = false;
 
       const total = state.quizQuestions.length;
@@ -1990,14 +1703,12 @@
 
     function isAnyModalOpen() {
       return !document.getElementById('custom-modal').classList.contains('hidden') ||
-             !document.getElementById('sound-modal').classList.contains('hidden') ||
              !document.getElementById('share-modal').classList.contains('hidden');
     }
 
     function switchTab(tabName) {
       if (state.inQuiz && tabName !== 'test') {
         clearQuizTimers();
-        stopVoice();
       }
       document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
       const target = document.getElementById(`tab-${tabName}`);
@@ -2087,71 +1798,6 @@
         });
         document.getElementById('btn-goto-leaderboard').addEventListener('click', () => switchTab('leaderboard'));
         document.getElementById('chk-only-wrong').addEventListener('change', (e) => renderReviewList(e.target.checked));
-
-        // Bật/Tắt âm thanh
-        const syncSoundToggleUI = () => {
-          document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
-          document.getElementById('sound-label').textContent = state.soundEnabled ? 'Bật' : 'Tắt';
-        };
-        document.getElementById('btn-sound-toggle').addEventListener('click', () => {
-          state.soundEnabled = !state.soundEnabled;
-          syncSoundToggleUI();
-          if (state.soundEnabled) initAudioContext();
-          else stopVoice();
-        });
-
-        // Modal Cài đặt loa
-        const soundModal = document.getElementById('sound-modal');
-        document.getElementById('btn-sound-settings').addEventListener('click', () => {
-          populateVoiceSelects();
-          soundModal.classList.remove('hidden');
-        });
-        document.getElementById('sound-modal-close').addEventListener('click', () => soundModal.classList.add('hidden'));
-        document.getElementById('sound-modal-done').addEventListener('click', () => soundModal.classList.add('hidden'));
-
-        document.getElementById('input-volume').addEventListener('input', (e) => {
-          state.volume = parseFloat(e.target.value);
-          document.getElementById('vol-label').textContent = `${Math.round(state.volume * 100)}%`;
-        });
-        document.getElementById('select-voice-en').addEventListener('change', (e) => { state.selectedVoiceEn = e.target.value; });
-        document.getElementById('select-voice-vi').addEventListener('change', (e) => { state.selectedVoiceVi = e.target.value; });
-
-        const ensureSoundOnForTest = () => {
-          if (!state.soundEnabled) {
-            state.soundEnabled = true;
-            syncSoundToggleUI();
-          }
-          initAudioContext();
-        };
-
-        document.getElementById('btn-test-correct').addEventListener('click', () => {
-          ensureSoundOnForTest();
-          playCorrectSfx(5, true);
-          const ok = playCustomMp3('correct') || speakSafe('Awesome!', 'en-US');
-          showSoundStatus(ok ? 'Đang thử âm thanh: Đúng (Awesome!)' : 'Đã phát nhạc hiệu (trình duyệt không hỗ trợ giọng đọc).');
-        });
-        document.getElementById('btn-test-wrong').addEventListener('click', () => {
-          ensureSoundOnForTest();
-          playWrongSfx(false);
-          const ok = playCustomMp3('wrong') || speakSafe('Sai rồi', 'vi-VN');
-          showSoundStatus(ok ? 'Đang thử âm thanh: Sai (Sai rồi)' : 'Đã phát nhạc hiệu báo sai.');
-        });
-        document.getElementById('btn-test-wrong5').addEventListener('click', () => {
-          ensureSoundOnForTest();
-          playWrongSfx(true);
-          const ok = playCustomMp3('wrong5') || speakSafe('Lêu lêu đồ con gà', 'vi-VN');
-          showSoundStatus(ok ? 'Đang thử âm thanh: Sai 5 câu liên tiếp' : 'Đã phát nhạc hiệu báo sai 5 câu.');
-        });
-
-        const bindMp3 = (id, slot) => {
-          document.getElementById(id).addEventListener('change', (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (file) state.customMp3[slot] = URL.createObjectURL(file);
-          });
-        };
-        bindMp3('mp3-correct', 'correct');
-        bindMp3('mp3-wrong', 'wrong');
-        bindMp3('mp3-wrong5', 'wrong5');
 
         // Modal Chia sẻ & Copy link
         const shareModal = document.getElementById('share-modal');
